@@ -1,0 +1,1241 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ExamQuiz Pro v3">
+    <title>ExamQuiz AI Pro v3 - Zero-Error Offline Exam Prep</title>
+
+    <!-- Inline Web App Manifest with SVG Data URL Icon (No broken external icon URLs) -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ExamQuiz%20AI%20Pro%20v3%22%2C%22short_name%22%3A%22ExamQuiz%20v3%22%2C%22description%22%3A%22Zero-Error%20Subject-Locked%20PDF%20%26%20Bilingual%20PYQ%20PWA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2740%27%20fill%3D%27%25232563eb%27%2F%3E%253Ctext%20x%3D%2750%2525%27%20y%3D%2756%2525%27%20dominant-baseline%3D%27middle%27%20text-anchor%3D%27middle%27%20font-size%3D%2778%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%3EEQv3%253C%2Ftext%3E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+    <!-- Tailwind CSS with safe offline fallback -->
+    <script src="https://cdn.tailwindcss.com" onerror="window.__twFailed=true;"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <!-- Fonts & Icons (gracefully falls back to system fonts/unicode when offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PDF.js CDN with safe onload/onerror tracking -->
+    <script id="pdfjs-script" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" onload="window.__pdfReady=true;" onerror="window.__pdfReady=false;"></script>
+
+    <style>
+        body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.25s ease-out forwards; }
+        .option-btn:active:not(:disabled) { transform: scale(0.99); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- GLOBAL ERROR & UNHANDLED REJECTION BANNER (Zero Silent Crashes) -->
+    <div id="global-error-banner" class="hidden sticky top-16 z-50 bg-red-600 text-white px-4 py-2.5 text-xs font-bold shadow-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid fa-shield-virus shrink-0"></i>
+                <span id="global-error-text" class="truncate">Recovered from an unexpected error. App remains safe.</span>
+            </div>
+            <button onclick="dismissErrorBanner()" class="px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 shrink-0">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- STICKY HEADER -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md font-extrabold text-xs">
+                        EQv3
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                                ExamQuiz <span class="text-blue-600 dark:text-blue-400">Pro v3</span>
+                            </h1>
+                            <span id="online-dot" class="w-2 h-2 rounded-full bg-emerald-500" title="Online"></span>
+                        </div>
+                        <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Zero-Error • Subject-Locked • 50 PYQs</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <button onclick="openInstallModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold hover:bg-blue-100 transition-colors">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span class="hidden sm:inline">Add to Home</span>
+                    </button>
+
+                    <!-- Language Toggle -->
+                    <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <button onclick="setLanguage('both')" id="lang-both" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all">Both</button>
+                        <button onclick="setLanguage('en')" id="lang-en" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all">EN</button>
+                        <button onclick="setLanguage('hi')" id="lang-hi" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all">हिन्दी</button>
+                    </div>
+
+                    <select id="lang-mobile" onchange="setLanguage(this.value)" class="md:hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold rounded-xl px-2 py-1.5 outline-none">
+                        <option value="both">EN+HI</option>
+                        <option value="en">EN</option>
+                        <option value="hi">हिन्दी</option>
+                    </select>
+
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" aria-label="Toggle Theme">
+                        <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- INSTALL PWA MODAL -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl animate-fade-up">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-xs shadow-md">EQv3</div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Home Screen par Add Karein</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">App ki tarah offline chalayein!</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="native-install-box" class="hidden mb-4">
+                <button onclick="triggerNativeInstall()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> Install ExamQuiz Pro v3
+                </button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <p class="font-bold text-emerald-600 dark:text-emerald-400 mb-1"><i class="fa-brands fa-android mr-1"></i> Android (Chrome):</p>
+                    <p>1. File ko <b>HTTPS link</b> (Netlify Drop / GitHub Pages) par open karein.<br>2. Upar right <b>3 dots (⋮)</b> → <b>Add to Home screen / Install app</b>.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <p class="font-bold text-blue-600 dark:text-blue-400 mb-1"><i class="fa-brands fa-apple mr-1"></i> iPhone (Safari):</p>
+                    <p>Share button (<i class="fa-solid fa-arrow-up-from-bracket"></i>) → <b>Add to Home Screen</b>.</p>
+                </div>
+            </div>
+            <button onclick="closeInstallModal()" class="w-full mt-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700">Close</button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 pb-12">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="animate-fade-up space-y-6">
+            <!-- Hero Stats Banner -->
+            <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 rounded-2xl p-5 sm:p-7 text-white shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="max-w-xl">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold mb-2.5">
+                            <i class="fa-solid fa-shield-check"></i> Zero-Error PWA • v3
+                        </span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold leading-tight">
+                            Physics PDF dalo to sirf Physics ka hi Quiz banega!
+                        </h2>
+                        <p class="text-blue-100 text-xs sm:text-sm mt-1.5">
+                            50 Built-in Bilingual PYQs (20 Physics, 10 Math, 10 Reasoning, 10 English) + PDF/TXT Scanner with strict subject lock.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3 bg-white/10 backdrop-blur-sm p-3.5 rounded-2xl border border-white/15 text-center shrink-0">
+                        <div>
+                            <p id="stat-streak" class="text-lg sm:text-2xl font-extrabold">1🔥</p>
+                            <p class="text-[10px] text-blue-100 font-semibold uppercase">Streak</p>
+                        </div>
+                        <div class="border-x border-white/15 px-2">
+                            <p id="stat-attempted" class="text-lg sm:text-2xl font-extrabold">0</p>
+                            <p class="text-[10px] text-blue-100 font-semibold uppercase">Solved</p>
+                        </div>
+                        <div>
+                            <p id="stat-accuracy" class="text-lg sm:text-2xl font-extrabold">0%</p>
+                            <p class="text-[10px] text-blue-100 font-semibold uppercase">Accuracy</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <button onclick="switchDashTab('pdf')" id="dtab-pdf" class="dtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-sm transition-all">
+                    <i class="fa-solid fa-file-pdf"></i> PDF/TXT Scan
+                </button>
+                <button onclick="switchDashTab('subjects')" id="dtab-subjects" class="dtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-layer-group"></i> Offline Bank
+                </button>
+                <button onclick="switchDashTab('ai')" id="dtab-ai" class="dtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI PYQ Maker
+                </button>
+                <button onclick="switchDashTab('history')" id="dtab-history" class="dtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-clock-rotate-left"></i> History
+                </button>
+            </div>
+
+            <!-- TAB 1: STRICT SUBJECT-LOCKED PDF/TXT SCANNER -->
+            <div id="dpanel-pdf" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-base font-extrabold flex items-center gap-2">
+                            <i class="fa-solid fa-file-shield text-blue-600"></i> Subject-Locked PDF / TXT Scanner
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Upload .pdf or .txt notes. Diagnostics show file name, page count, and extracted characters with safe worker fallback.
+                        </p>
+                    </div>
+
+                    <!-- Dropzone -->
+                    <div class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-7 text-center hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all relative cursor-pointer">
+                        <input type="file" id="pdf-input" accept=".pdf,.txt,application/pdf,text/plain" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileUpload(event)">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-500 flex items-center justify-center text-2xl mb-2">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Click karein ya .PDF / .TXT drag & drop karein</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Up to 20 PDF pages scanned in browser</p>
+                    </div>
+
+                    <!-- Diagnostics Box -->
+                    <div id="pdf-status-box" class="hidden p-4 rounded-xl border text-xs space-y-1.5 animate-fade-up">
+                        <div class="flex items-start justify-between gap-2">
+                            <p id="pdf-status-title" class="font-extrabold text-sm break-all"></p>
+                            <button onclick="clearPdf()" class="text-red-500 hover:underline font-bold shrink-0">Remove</button>
+                        </div>
+                        <p id="pdf-status-meta" class="font-medium"></p>
+                        <p id="pdf-detected-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 font-bold text-[11px] mt-1"></p>
+                    </div>
+
+                    <!-- Scanned / Image-Only Warning Alert -->
+                    <div id="pdf-image-warning" class="hidden p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs animate-fade-up">
+                        <p class="font-extrabold text-sm flex items-center gap-2 mb-1">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Scanned / Image-Only PDF Detected (&lt; 50 chars)
+                        </p>
+                        <p class="leading-relaxed">
+                            Is file se 50 se kam characters nikle hain. Humne random subject ka quiz nahi banaya. Neeche <b>Subject Lock</b> mein apna subject (jaise <b>Physics</b>) chunein aur <b>Scan File & Start Locked Quiz</b> dabayein.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- PDF Settings -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <h3 class="text-base font-extrabold flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-blue-600"></i> Subject Lock & Settings
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Subject Lock (विषय चुनें) <span class="text-red-500">*</span>
+                            </label>
+                            <select id="pdf-subject-lock" class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-blue-200 dark:border-blue-800 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none focus:border-blue-600">
+                                <option value="Auto">Auto Detect (Smart Keyword Match)</option>
+                                <option value="Physics">Physics (भौतिक विज्ञान)</option>
+                                <option value="Mathematics">Mathematics (गणित)</option>
+                                <option value="Reasoning">Reasoning (तर्कशक्ति)</option>
+                                <option value="English">English (अंग्रेजी)</option>
+                            </select>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                                Fallback mein kabhi doosre subject ke sawal mix nahi honge.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Questions Count</label>
+                            <select id="pdf-q-count" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+                                <option value="10" selected>10 Questions</option>
+                                <option value="20">20 Questions</option>
+                                <option value="40">40 Questions</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Focus Note (Optional)</label>
+                            <input id="pdf-focus" type="text" placeholder="e.g., Motion, Force & Numericals" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+                        </div>
+
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-300 pt-1">
+                            <input type="checkbox" id="pdf-neg-mark" checked class="w-4 h-4 accent-blue-600 rounded">
+                            <span>Negative Marking (-1/3)</span>
+                        </label>
+                    </div>
+
+                    <button onclick="generateFromPdf()" class="w-full mt-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Scan File & Start Locked Quiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: OFFLINE BANK -->
+            <div id="dpanel-subjects" class="hidden space-y-5">
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-sliders text-blue-600"></i>
+                        <span>Questions:</span>
+                        <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
+                            <button onclick="setQuickCount(10)" id="qc-10" class="qc-btn px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white">10</button>
+                            <button onclick="setQuickCount(20)" id="qc-20" class="qc-btn px-2.5 py-1 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300">20</button>
+                            <button onclick="setQuickCount(40)" id="qc-40" class="qc-btn px-2.5 py-1 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300">40</button>
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <input type="checkbox" id="global-neg-mark" checked class="w-4 h-4 accent-blue-600 rounded">
+                        <span>Negative Marking (-1/3)</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl"><i class="fa-solid fa-atom"></i></div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">20 Qs Ready</span>
+                            </div>
+                            <h3 class="text-base font-extrabold">Physics (भौतिक विज्ञान)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Units, Motion, Laws of Motion, Gravitation, Work-Energy-Power PYQs.</p>
+                        </div>
+                        <button onclick="startOfflineQuiz('Physics')" class="mt-4 w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">Start Physics Quiz</button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl"><i class="fa-solid fa-square-root-variable"></i></div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">10 Qs Ready</span>
+                            </div>
+                            <h3 class="text-base font-extrabold">Mathematics (गणित)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Percentage, Ratio, Time & Work, Average, Profit & Loss, Speed.</p>
+                        </div>
+                        <button onclick="startOfflineQuiz('Mathematics')" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Start Math Quiz</button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl"><i class="fa-solid fa-brain"></i></div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">10 Qs Ready</span>
+                            </div>
+                            <h3 class="text-base font-extrabold">Reasoning (तर्कशक्ति)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Analogy, Series, Coding-Decoding, Blood Relations, Syllogism.</p>
+                        </div>
+                        <button onclick="startOfflineQuiz('Reasoning')" class="mt-4 w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs">Start Reasoning Quiz</button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl"><i class="fa-solid fa-book-open"></i></div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">10 Qs Ready</span>
+                            </div>
+                            <h3 class="text-base font-extrabold">English (अंग्रेजी)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Grammar, Synonyms-Antonyms, Voice, Prepositions, Idioms.</p>
+                        </div>
+                        <button onclick="startOfflineQuiz('English')" class="mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">Start English Quiz</button>
+                    </div>
+
+                    <div class="sm:col-span-2 bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl border border-slate-700 p-5 shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold border border-amber-400/30"><i class="fa-solid fa-trophy mr-1"></i> FULL MOCK TEST</span>
+                                <span class="text-xs font-bold text-blue-200">50 Total Qs</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold">Complete Railway / SSC / Bihar SI Mock</h3>
+                            <p class="text-xs text-slate-300 mt-1">Mixed questions from all 4 subjects with instant reasons and negative marking.</p>
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <button onclick="startOfflineQuiz('ALL', 40)" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs">Start 40-Q Mock</button>
+                            <button onclick="startOfflineQuiz('ALL', 50)" class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs">All 50 Qs</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: AI PYQ MAKER -->
+            <div id="dpanel-ai" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+                    <h3 class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-bolt text-indigo-500"></i> Custom AI PYQ Generator</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <select id="ai-exam" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium outline-none">
+                            <option value="Railway RRB (Technician/ALP/NTPC/Group D)">Railway RRB (All)</option>
+                            <option value="SSC (CGL/CHSL/GD/MTS)">SSC (All)</option>
+                            <option value="Bihar SI / BSSC">Bihar SI / BSSC</option>
+                        </select>
+                        <select id="ai-subject" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium outline-none">
+                            <option value="Physics">Physics</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Reasoning">Reasoning</option>
+                            <option value="English">English</option>
+                        </select>
+                    </div>
+                    <textarea id="ai-prompt" rows="3" placeholder="e.g., Railway Motion, Force & Work-Energy-Power PYQs" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none">Units, Motion, Force, Gravitation & Work-Energy-Power PYQs</textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="applyAiPreset('Physics','Units, Motion, Laws of Motion, Gravitation & Work-Energy-Power PYQs')" class="text-xs px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-800">Physics Motion</button>
+                        <button onclick="applyAiPreset('Mathematics','Percentage, Ratio, Time & Work, Profit Loss, SI')" class="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">Math PYQ</button>
+                        <button onclick="applyAiPreset('Reasoning','Number Series, Analogy, Coding-Decoding, Blood Relation')" class="text-xs px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 font-semibold border border-purple-200 dark:border-purple-800">Reasoning</button>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <h3 class="text-base font-extrabold">Configuration</h3>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Questions Count</label>
+                            <select id="ai-q-count" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+                                <option value="10">10 Questions</option>
+                                <option value="20" selected>20 Questions</option>
+                                <option value="40">40 Questions</option>
+                            </select>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i> Offline hone par strictly selected subject ke offline PYQs hi load honge.
+                        </p>
+                    </div>
+                    <button onclick="generateFromAI()" class="w-full mt-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md">
+                        <i class="fa-solid fa-bolt mr-1"></i> Generate Bilingual Quiz
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 4: HISTORY -->
+            <div id="dpanel-history" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold">Past Test History (Saved Offline)</h3>
+                    <button onclick="clearHistory()" class="text-xs font-bold text-red-600 dark:text-red-400 hover:underline">Clear All</button>
+                </div>
+                <div id="history-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: LOADING -->
+        <section id="view-loading" class="hidden py-20 text-center">
+            <div class="max-w-sm mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 shadow-lg">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full border-4 border-blue-200 dark:border-blue-900 border-t-blue-600 animate-spin"></div>
+                <h3 id="loading-title" class="text-base font-extrabold mb-1">Quiz Taiyar Ho Raha Hai...</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Kripya thoda intezar karein.</p>
+            </div>
+        </section>
+
+        <!-- VIEW 3: INTERACTIVE QUIZ ENGINE -->
+        <section id="view-quiz" class="hidden animate-fade-up space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="navigateTo('dashboard')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold"><i class="fa-solid fa-house"></i></button>
+                    <span id="quiz-title-badge" class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold">Physics</span>
+                    <span class="text-xs font-bold text-slate-500">Q <span id="q-idx" class="text-slate-900 dark:text-white">1</span>/<span id="q-tot">10</span></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold">
+                        <i class="fa-regular fa-clock text-blue-600 dark:text-blue-400"></i>
+                        <span id="quiz-timer">00:00</span>
+                    </div>
+                    <button onclick="submitQuiz()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">Submit</button>
+                </div>
+            </div>
+
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="quiz-progress" class="h-full bg-blue-600 transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span id="q-exam-tag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 uppercase">RRB</span>
+                                <span id="q-chap-tag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Chapter</span>
+                            </div>
+                            <button onclick="toggleBookmark()" id="btn-bookmark" class="text-xs font-bold text-slate-500 hover:text-amber-500 flex items-center gap-1">
+                                <i class="fa-regular fa-bookmark"></i> <span>Mark</span>
+                            </button>
+                        </div>
+
+                        <div id="q-text-box" class="mb-5 space-y-2">
+                            <p id="q-en" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug"></p>
+                            <p id="q-hi" class="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300 leading-snug"></p>
+                        </div>
+
+                        <div id="options-box" class="space-y-2.5"></div>
+
+                        <div id="exp-box" class="hidden mt-5 p-4 rounded-xl border animate-fade-up">
+                            <p id="exp-head" class="text-sm font-extrabold mb-1.5 flex items-center gap-2"></p>
+                            <p id="exp-en" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                            <p id="exp-hi" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <button onclick="prevQ()" id="btn-prev" class="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Prev
+                        </button>
+                        <button onclick="nextQ()" id="btn-next" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm">
+                            Next <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm sticky top-20">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-extrabold uppercase text-slate-600 dark:text-slate-400">Question Palette</h4>
+                            <span id="pal-stats" class="text-[11px] font-bold text-slate-500">0/10</span>
+                        </div>
+                        <div id="palette-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-60 overflow-y-auto custom-scrollbar pr-1"></div>
+                        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-[10px] font-bold text-slate-500">
+                            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></i>Right</span>
+                            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-red-500 inline-block"></i>Wrong</span>
+                            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-amber-400 inline-block"></i>Marked</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: RESULT -->
+        <section id="view-result" class="hidden animate-fade-up space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold">Test Result & Analysis</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Saved automatically to your device.</p>
+                    </div>
+                    <button onclick="navigateTo('dashboard')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+                        <i class="fa-solid fa-house mr-1"></i> Dashboard
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-center">
+                        <p class="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase">Net Score</p>
+                        <p id="res-score" class="text-2xl font-extrabold text-blue-900 dark:text-blue-200 mt-1">0.00</p>
+                        <p id="res-max" class="text-[10px] text-blue-600">out of 10</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-center">
+                        <p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Accuracy</p>
+                        <p id="res-acc" class="text-2xl font-extrabold text-emerald-900 dark:text-emerald-200 mt-1">0%</p>
+                        <p id="res-right" class="text-[10px] text-emerald-600">0 Correct</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-center">
+                        <p class="text-[11px] font-bold text-red-600 dark:text-red-400 uppercase">Wrong</p>
+                        <p id="res-wrong" class="text-2xl font-extrabold text-red-900 dark:text-red-200 mt-1">0</p>
+                        <p id="res-neg" class="text-[10px] text-red-600">-0.00 marks</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase">Time / Skip</p>
+                        <p id="res-time" class="text-2xl font-extrabold mt-1">00:00</p>
+                        <p id="res-skip" class="text-[10px] text-slate-500">0 Skipped</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="text-base font-extrabold">Detailed Solutions</h3>
+                <div class="flex gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <button onclick="renderReview('all')" id="rf-all" class="rf-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">All</button>
+                    <button onclick="renderReview('wrong')" id="rf-wrong" class="rf-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">Wrong</button>
+                    <button onclick="renderReview('right')" id="rf-right" class="rf-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">Right</button>
+                </div>
+            </div>
+            <div id="review-list" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <script>
+        // ============================================================
+        // GLOBAL ERROR BOUNDARIES (Zero Silent Crashes)
+        // ============================================================
+        function showErrorBanner(msg) {
+            const banner = document.getElementById('global-error-banner');
+            const text = document.getElementById('global-error-text');
+            if (banner && text) {
+                text.textContent = msg || 'Recovered from an unexpected error.';
+                banner.classList.remove('hidden');
+            }
+        }
+        function dismissErrorBanner() {
+            const banner = document.getElementById('global-error-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+        window.addEventListener('error', (event) => {
+            if (event && event.message) {
+                showErrorBanner(`Error handled: ${event.message}`);
+            }
+        });
+        window.addEventListener('unhandledrejection', (event) => {
+            const reason = event && event.reason ? (event.reason.message || String(event.reason)) : 'Async error';
+            showErrorBanner(`Async error recovered: ${reason}`);
+        });
+
+        // ============================================================
+        // 50 HIGH-QUALITY BILINGUAL OFFLINE PYQs
+        // Physics: 20 | Mathematics: 10 | Reasoning: 10 | English: 10
+        // ============================================================
+        const OFFLINE_BANK = [
+            // --- PHYSICS (20 Questions) ---
+            { subject: "Physics", chapter: "Units & Measurements", exam: "RRB ALP/Tech", q_en: "Which of the following is the SI unit of luminous intensity?", q_hi: "निम्नलिखित में से ज्योति तीव्रता (Luminous intensity) का SI मात्रक क्या है?", options: ["Lumen / ल्यूमेन", "Candela / कैंडेला", "Lux / लक्स", "Watt / वाट"], correct: 1, exp_en: "Candela (cd) is the SI base unit of luminous intensity.", exp_hi: "कैंडेला (cd) ज्योति तीव्रता का SI मूल मात्रक है।" },
+            { subject: "Physics", chapter: "Units & Measurements", exam: "RRB NTPC", q_en: "One light year is approximately equal to:", q_hi: "एक प्रकाश वर्ष (Light year) लगभग किसके बराबर होता है?", options: ["9.46 × 10¹² km", "9.46 × 10¹⁵ km", "3.0 × 10⁸ m", "1.49 × 10¹¹ m"], correct: 0, exp_en: "1 light year = 9.46 × 10¹⁵ m = 9.46 × 10¹² km (unit of distance).", exp_hi: "1 प्रकाश वर्ष = 9.46 × 10¹⁵ मीटर = 9.46 × 10¹² किमी (दूरी का मात्रक)।" },
+            { subject: "Physics", chapter: "Units & Measurements", exam: "SSC CGL", q_en: "Which pair of physical quantities has the SAME dimensional formula?", q_hi: "निम्नलिखित में से किस जोड़े का विमीय सूत्र समान है?", options: ["Force & Energy / बल और ऊर्जा", "Work & Torque / कार्य और बल-आघूर्ण", "Momentum & Power / संवेग और शक्ति", "Velocity & Acceleration / वेग और त्वरण"], correct: 1, exp_en: "Both Work and Torque have the dimensional formula [M¹ L² T⁻²].", exp_hi: "कार्य और बल-आघूर्ण दोनों का विमीय सूत्र [M¹ L² T⁻²] होता है।" },
+            { subject: "Physics", chapter: "Units & Measurements", exam: "RRB Group D", q_en: "1 kilowatt-hour (kWh) is the commercial unit of:", q_hi: "1 किलोवाट-घंटा (kWh) किसका व्यावसायिक मात्रक है?", options: ["Power / शक्ति", "Electric Current / विद्युत धारा", "Energy / ऊर्जा", "Voltage / विभवांतर"], correct: 2, exp_en: "kWh is the unit of electrical energy (1 kWh = 3.6 × 10⁶ J).", exp_hi: "kWh विद्युत ऊर्जा का मात्रक है (1 kWh = 3.6 × 10⁶ जूल)।" },
+            { subject: "Physics", chapter: "Units & Measurements", exam: "RRB Technician", q_en: "1 Bar (unit of pressure) is equal to:", q_hi: "1 बार (दाब का मात्रक) किसके बराबर होता है?", options: ["10³ Pa", "10⁴ Pa", "10⁵ Pa", "10⁶ Pa"], correct: 2, exp_en: "1 Bar = 10⁵ Pascal (N/m²).", exp_hi: "1 बार = 10⁵ पास्कल (N/m²) होता है।" },
+            { subject: "Physics", chapter: "Motion", exam: "RRB Technician", q_en: "What does the area under a velocity-time (v-t) graph represent?", q_hi: "वेग-समय (v-t) ग्राफ के नीचे का क्षेत्रफल क्या दर्शाता है?", options: ["Acceleration / त्वरण", "Displacement / विस्थापन", "Force / बल", "Momentum / संवेग"], correct: 1, exp_en: "The area under the v-t graph equals displacement.", exp_hi: "v-t ग्राफ के नीचे का क्षेत्रफल विस्थापन दर्शाता है।" },
+            { subject: "Physics", chapter: "Motion", exam: "RRB ALP", q_en: "A train starts from rest and accelerates uniformly at 2 m/s² for 5 s. Distance covered is:", q_hi: "एक ट्रेन विरामावस्था से चलकर 2 m/s² के समान त्वरण से 5 सेकंड चलती है। तय दूरी क्या होगी?", options: ["10 m", "20 m", "25 m", "50 m"], correct: 2, exp_en: "s = ut + ½at² = 0 + ½(2)(25) = 25 m.", exp_hi: "s = ut + ½at² = 0 + ½(2)(25) = 25 मीटर।" },
+            { subject: "Physics", chapter: "Motion", exam: "RRB NTPC", q_en: "Convert a speed of 72 km/h into m/s:", q_hi: "72 km/h की चाल को m/s में बदलें:", options: ["15 m/s", "20 m/s", "25 m/s", "18 m/s"], correct: 1, exp_en: "72 × (5/18) = 20 m/s.", exp_hi: "72 × (5/18) = 20 m/s।" },
+            { subject: "Physics", chapter: "Motion", exam: "SSC CHSL", q_en: "In uniform circular motion, which quantity remains constant?", q_hi: "एकसमान वृत्तीय गति में कौन सी राशि नियत रहती है?", options: ["Velocity / वेग", "Speed / चाल", "Acceleration / त्वरण", "Displacement / विस्थापन"], correct: 1, exp_en: "Speed remains constant while direction (and thus velocity) changes continuously.", exp_hi: "दिशा बदलने से वेग बदलता रहता है, परंतु चाल नियत रहती है।" },
+            { subject: "Physics", chapter: "Laws of Motion", exam: "RRB Group D", q_en: "Passengers lean forward when a moving bus stops suddenly due to:", q_hi: "चलती बस के अचानक रुकने पर यात्री आगे की ओर झुक जाते हैं, कारण है:", options: ["Newton's 1st Law (Inertia) / जड़त्व", "Newton's 2nd Law / द्वितीय नियम", "Newton's 3rd Law / तृतीय नियम", "Friction / घर्षण"], correct: 0, exp_en: "Inertia of motion (Newton's 1st Law) keeps the upper body moving forward.", exp_hi: "गति के जड़त्व (न्यूटन के प्रथम नियम) के कारण यात्री आगे झुकते हैं।" },
+            { subject: "Physics", chapter: "Laws of Motion", exam: "RRB Technician", q_en: "Rocket propulsion works on the principle of conservation of:", q_hi: "रॉकेट का आगे बढ़ना किस संरक्षण सिद्धांत पर आधारित है?", options: ["Energy / ऊर्जा", "Linear Momentum / रेखीय संवेग", "Mass / द्रव्यमान", "Charge / आवेश"], correct: 1, exp_en: "Conservation of linear momentum drives rocket propulsion.", exp_hi: "रॉकेट रेखीय संवेग संरक्षण के सिद्धांत पर कार्य करता है।" },
+            { subject: "Physics", chapter: "Laws of Motion", exam: "SSC GD", q_en: "What force is needed to accelerate a 5 kg mass at 3 m/s²?", q_hi: "5 kg द्रव्यमान की वस्तु में 3 m/s² का त्वरण उत्पन्न करने के लिए कितना बल चाहिए?", options: ["8 N", "12 N", "15 N", "1.6 N"], correct: 2, exp_en: "F = m × a = 5 × 3 = 15 N.", exp_hi: "F = m × a = 5 × 3 = 15 न्यूटन।" },
+            { subject: "Physics", chapter: "Laws of Motion", exam: "RRB ALP", q_en: "The impulse of a force is equal to the change in:", q_hi: "किसी बल का आवेग (Impulse) किसमें परिवर्तन के बराबर होता है?", options: ["Velocity / वेग", "Momentum / संवेग", "Acceleration / त्वरण", "Work / कार्य"], correct: 1, exp_en: "Impulse J = F × Δt = Δp (change in momentum).", exp_hi: "आवेग J = F × Δt = संवेग में परिवर्तन (Δp)।" },
+            { subject: "Physics", chapter: "Gravitation", exam: "RRB NTPC", q_en: "If Earth's radius is halved (mass constant), surface gravity 'g' will:", q_hi: "यदि पृथ्वी की त्रिज्या आधी कर दी जाए (द्रव्यमान समान रहे), तो 'g' होगा:", options: ["Halve / आधा", "Double / दोगुना", "Become 4 times / चार गुना", "Remain same / समान"], correct: 2, exp_en: "Since g = GM/R², halving R makes g become 4 times.", exp_hi: "g = GM/R² के अनुसार त्रिज्या आधी करने पर g चार गुना हो जाएगा।" },
+            { subject: "Physics", chapter: "Gravitation", exam: "Bihar SI", q_en: "What is the approximate escape velocity from Earth's surface?", q_hi: "पृथ्वी की सतह से पलायन वेग का मान लगभग कितना है?", options: ["9.8 km/s", "11.2 km/s", "7.9 km/s", "2.4 km/s"], correct: 1, exp_en: "Escape velocity on Earth is √(2gR) ≈ 11.2 km/s.", exp_hi: "पृथ्वी पर पलायन वेग ≈ 11.2 km/s होता है।" },
+            { subject: "Physics", chapter: "Gravitation", exam: "RRB Group D", q_en: "If an object has a mass of 60 kg on Earth, its mass on the Moon is:", q_hi: "यदि पृथ्वी पर द्रव्यमान 60 kg है, तो चंद्रमा पर द्रव्यमान क्या होगा?", options: ["10 kg", "60 kg", "360 kg", "0 kg"], correct: 1, exp_en: "Mass is constant everywhere; only weight becomes 1/6th on the Moon.", exp_hi: "द्रव्यमान अपरिवर्तित रहता है; केवल भार चंद्रमा पर 1/6 गुना होता है।" },
+            { subject: "Physics", chapter: "Gravitation", exam: "SSC CGL", q_en: "Where is the value of acceleration due to gravity 'g' maximum on Earth?", q_hi: "पृथ्वी पर गुरुत्वीय त्वरण 'g' का मान सबसे अधिक कहाँ होता है?", options: ["At the Equator / भूमध्य रेखा पर", "At the Poles / ध्रुवों पर", "At the Center / केंद्र पर", "High altitude / अधिक ऊंचाई पर"], correct: 1, exp_en: "Radius is smallest at the poles, so g is maximum there.", exp_hi: "ध्रुवों पर त्रिज्या कम होने के कारण g का मान अधिकतम होता है।" },
+            { subject: "Physics", chapter: "Work, Energy & Power", exam: "RRB NTPC", q_en: "When force and displacement are perpendicular (90°), the work done is:", q_hi: "जब बल और विस्थापन परस्पर लंबवत (90°) हों, तो किया गया कार्य होगा:", options: ["Maximum / अधिकतम", "Zero / शून्य", "Negative / ऋणात्मक", "Infinite / अनंत"], correct: 1, exp_en: "W = F·d·cos(90°) = F·d·0 = 0.", exp_hi: "W = F·d·cos(90°) = 0 (शून्य)।" },
+            { subject: "Physics", chapter: "Work, Energy & Power", exam: "RRB ALP", q_en: "If the velocity of a body is doubled, its kinetic energy becomes:", q_hi: "यदि किसी वस्तु का वेग दोगुना कर दिया जाए, तो उसकी गतिज ऊर्जा हो जाएगी:", options: ["Double / दोगुनी", "Half / आधी", "Four times / चार गुनी", "Eight times / आठ गुनी"], correct: 2, exp_en: "KE = ½mv². Doubling v multiplies KE by 2² = 4.", exp_hi: "KE = ½mv²। वेग दोगुना करने पर गतिज ऊर्जा 2² = 4 गुनी हो जाती है।" },
+            { subject: "Physics", chapter: "Work, Energy & Power", exam: "SSC CHSL", q_en: "1 Horsepower (HP) is equal to how many Watts?", q_hi: "1 अश्वशक्ति (Horsepower) कितने वाट के बराबर होती है?", options: ["546 W", "746 W", "846 W", "1000 W"], correct: 1, exp_en: "1 HP = 746 Watts (SI unit of power).", exp_hi: "1 अश्वशक्ति = 746 वाट।" },
+
+            // --- MATHEMATICS (10 Questions) ---
+            { subject: "Mathematics", chapter: "Percentage", exam: "RRB NTPC", q_en: "25% of 480 is equal to:", q_hi: "480 का 25% किसके बराबर है?", options: ["100", "110", "120", "140"], correct: 2, exp_en: "(1/4) × 480 = 120.", exp_hi: "25% = 1/4, अतः 480 × (1/4) = 120।" },
+            { subject: "Mathematics", chapter: "Ratio", exam: "SSC GD", q_en: "If A : B = 2 : 3 and B : C = 4 : 5, then A : B : C is:", q_hi: "यदि A : B = 2 : 3 और B : C = 4 : 5 है, तो A : B : C क्या होगा?", options: ["8 : 12 : 15", "2 : 3 : 5", "8 : 15 : 12", "6 : 12 : 15"], correct: 0, exp_en: "A:B = 8:12 and B:C = 12:15 → A:B:C = 8:12:15.", exp_hi: "B को समान करें: A:B = 8:12, B:C = 12:15 → 8:12:15।" },
+            { subject: "Mathematics", chapter: "Time & Work", exam: "RRB ALP", q_en: "A can do a work in 10 days and B in 15 days. Together they finish in:", q_hi: "A एक काम को 10 दिन में और B 15 दिन में करता है। दोनों मिलकर कितने दिन में पूरा करेंगे?", options: ["5 days / दिन", "6 days / दिन", "8 days / दिन", "12 days / दिन"], correct: 1, exp_en: "1/10 + 1/15 = 5/30 = 1/6 → 6 days.", exp_hi: "1/10 + 1/15 = 5/30 = 1/6 → 6 दिन।" },
+            { subject: "Mathematics", chapter: "Profit & Loss", exam: "SSC CHSL", q_en: "An item bought for ₹500 is sold for ₹600. The profit percentage is:", q_hi: "₹500 में खरीदी गई वस्तु ₹600 में बेची गई। लाभ प्रतिशत क्या है?", options: ["15%", "20%", "25%", "10%"], correct: 1, exp_en: "Profit% = (100/500) × 100 = 20%.", exp_hi: "लाभ% = (100/500) × 100 = 20%।" },
+            { subject: "Mathematics", chapter: "Average", exam: "RRB Group D", q_en: "What is the average of the first 5 natural numbers (1, 2, 3, 4, 5)?", q_hi: "प्रथम 5 प्राकृत संख्याओं (1, 2, 3, 4, 5) का औसत क्या होगा?", options: ["2", "3", "3.5", "4"], correct: 1, exp_en: "15 / 5 = 3.", exp_hi: "योग 15 / 5 = 3।" },
+            { subject: "Mathematics", chapter: "Speed Time Distance", exam: "Bihar SI", q_en: "A car travels at 60 km/h for 2.5 hours. Distance covered is:", q_hi: "एक कार 60 km/h की चाल से 2.5 घंटे चलती है। तय दूरी क्या है?", options: ["120 km", "140 km", "150 km", "160 km"], correct: 2, exp_en: "Distance = 60 × 2.5 = 150 km.", exp_hi: "दूरी = 60 × 2.5 = 150 किमी।" },
+            { subject: "Mathematics", chapter: "Simple Interest", exam: "RRB NTPC", q_en: "Simple interest on ₹1000 at 10% per annum for 2 years is:", q_hi: "₹1000 पर 10% वार्षिक दर से 2 वर्ष का साधारण ब्याज क्या होगा?", options: ["₹100", "₹150", "₹200", "₹210"], correct: 2, exp_en: "SI = (1000 × 10 × 2)/100 = ₹200.", exp_hi: "ब्याज = (1000 × 10 × 2)/100 = ₹200।" },
+            { subject: "Mathematics", chapter: "Average Speed", exam: "SSC CGL", q_en: "A car goes at 40 km/h and returns the same distance at 60 km/h. Average speed:", q_hi: "एक कार 40 km/h से जाती है और समान दूरी 60 km/h से लौटती है। औसत चाल है:", options: ["50 km/h", "48 km/h", "45 km/h", "52 km/h"], correct: 1, exp_en: "2xy/(x+y) = (2×40×60)/100 = 48 km/h.", exp_hi: "औसत चाल = 2xy/(x+y) = 48 km/h।" },
+            { subject: "Mathematics", chapter: "Percentage", exam: "SSC MTS", q_en: "If a number is increased by 20% and then decreased by 20%, net change is:", q_hi: "यदि किसी संख्या में 20% वृद्धि और फिर 20% कमी की जाए, तो शुद्ध परिवर्तन होगा:", options: ["0%", "4% decrease / कमी", "4% increase / वृद्धि", "2% decrease / कमी"], correct: 1, exp_en: "Net change = -(20²/100)% = -4%.", exp_hi: "शुद्ध परिवर्तन = -(20²/100)% = 4% की कमी।" },
+            { subject: "Mathematics", chapter: "Ratio", exam: "RRB Technician", q_en: "Divide ₹900 between Ram and Shyam in the ratio 4 : 5. Ram's share is:", q_hi: "₹900 को राम और श्याम में 4 : 5 के अनुपात में बांटें। राम का हिस्सा है:", options: ["₹300", "₹400", "₹450", "₹500"], correct: 1, exp_en: "Ram's share = (4/9) × 900 = ₹400.", exp_hi: "राम का हिस्सा = (4/9) × 900 = ₹400।" },
+
+            // --- REASONING (10 Questions) ---
+            { subject: "Reasoning", chapter: "Number Series", exam: "RRB NTPC", q_en: "Find the next number in the series: 2, 6, 12, 20, 30, ?", q_hi: "श्रृंखला में अगली संख्या ज्ञात करें: 2, 6, 12, 20, 30, ?", options: ["38", "40", "42", "44"], correct: 2, exp_en: "Differences are +4, +6, +8, +10, +12 → 30 + 12 = 42.", exp_hi: "अंतर +4, +6, +8, +10, +12 है → 30 + 12 = 42।" },
+            { subject: "Reasoning", chapter: "Analogy", exam: "SSC CGL", q_en: "Doctor : Hospital :: Teacher : ?", q_hi: "डॉक्टर : अस्पताल :: शिक्षक : ?", options: ["Book / किताब", "Student / छात्र", "School / विद्यालय", "Pen / कलम"], correct: 2, exp_en: "A teacher works in a school.", exp_hi: "शिक्षक का कार्यस्थल विद्यालय होता है।" },
+            { subject: "Reasoning", chapter: "Coding-Decoding", exam: "RRB Group D", q_en: "If CAT is coded as 24, how is DOG coded?", q_hi: "यदि CAT को 24 लिखा जाता है, तो DOG को क्या लिखा जाएगा?", options: ["24", "26", "28", "30"], correct: 1, exp_en: "D(4)+O(15)+G(7) = 26.", exp_hi: "D(4)+O(15)+G(7) = 26।" },
+            { subject: "Reasoning", chapter: "Blood Relation", exam: "SSC CHSL", q_en: "Pointing to a boy, Sita said, 'He is the son of my mother's only son.' How is Sita related to the boy?", q_hi: "सीता ने कहा, 'वह मेरी माँ के इकलौते बेटे का बेटा है।' सीता उस लड़के की कौन है?", options: ["Mother / माँ", "Sister / बहन", "Aunt (Bua) / बुआ", "Grandmother / दादी"], correct: 2, exp_en: "Her mother's only son is her brother; his son's aunt is Sita (Bua).", exp_hi: "माँ का इकलौता बेटा = भाई, भाई का बेटा = भतीजा, अतः सीता बुआ है।" },
+            { subject: "Reasoning", chapter: "Odd One Out", exam: "RRB ALP", q_en: "Find the odd one out:", q_hi: "विषम ज्ञात कीजिए:", options: ["Apple / सेब", "Mango / आम", "Potato / आलू", "Banana / केला"], correct: 2, exp_en: "Potato is a vegetable; others are fruits.", exp_hi: "आलू सब्जी है, बाकी सभी फल हैं।" },
+            { subject: "Reasoning", chapter: "Analogy", exam: "SSC GD", q_en: "5 : 25 :: 7 : ?", q_hi: "5 : 25 :: 7 : ?", options: ["42", "49", "35", "56"], correct: 1, exp_en: "7² = 49.", exp_hi: "7² = 49।" },
+            { subject: "Reasoning", chapter: "Number Series", exam: "Bihar SI", q_en: "Find the missing number: 3, 9, 27, 81, ?", q_hi: "लुप्त संख्या ज्ञात करें: 3, 9, 27, 81, ?", options: ["162", "243", "216", "324"], correct: 1, exp_en: "81 × 3 = 243.", exp_hi: "81 × 3 = 243।" },
+            { subject: "Reasoning", chapter: "Syllogism", exam: "SSC CGL", q_en: "All cats are dogs. All dogs are birds. Conclusion: All cats are birds.", q_hi: "सभी बिल्लियाँ कुत्ते हैं। सभी कुत्ते पक्षी हैं। निष्कर्ष: सभी बिल्लियाँ पक्षी हैं।", options: ["True / सत्य", "False / असत्य", "Cannot say / कह नहीं सकते", "Partially true / आंशिक सत्य"], correct: 0, exp_en: "Cats ⊂ Dogs ⊂ Birds, so true.", exp_hi: "निष्कर्ष पूर्णतः सत्य है।" },
+            { subject: "Reasoning", chapter: "Direction", exam: "RRB Technician", q_en: "If you face North and turn 90° clockwise, which direction are you facing?", q_hi: "उत्तर की ओर मुख करके 90° दक्षिणावर्त घूमने पर कौन सी दिशा होगी?", options: ["West / पश्चिम", "East / पूर्व", "South / दक्षिण", "North-East / उत्तर-पूर्व"], correct: 1, exp_en: "90° clockwise from North is East.", exp_hi: "उत्तर से 90° दाएँ पूर्व दिशा होती है।" },
+            { subject: "Reasoning", chapter: "Coding-Decoding", exam: "SSC MTS", q_en: "If A=1, B=2, then PEN = ?", q_hi: "यदि A=1, B=2 है, तो PEN का मान क्या होगा?", options: ["32", "35", "38", "40"], correct: 1, exp_en: "P(16)+E(5)+N(14) = 35.", exp_hi: "P(16)+E(5)+N(14) = 35।" },
+
+            // --- ENGLISH (10 Questions) ---
+            { subject: "English", chapter: "Synonyms", exam: "SSC CGL", q_en: "Choose the synonym of 'HAPPY':", q_hi: "'HAPPY' का सही समानार्थी शब्द चुनें:", options: ["Sad", "Joyful", "Angry", "Tired"], correct: 1, exp_en: "'Joyful' means full of happiness.", exp_hi: "'Joyful' का अर्थ आनंदमय होता है।" },
+            { subject: "English", chapter: "Antonyms", exam: "SSC CHSL", q_en: "Choose the antonym of 'BRAVE':", q_hi: "'BRAVE' का सही विलोम शब्द चुनें:", options: ["Strong", "Bold", "Cowardly", "Heroic"], correct: 2, exp_en: "'Cowardly' is the opposite of brave.", exp_hi: "'Cowardly' (कायर) बहादुर का विलोम है।" },
+            { subject: "English", chapter: "Grammar", exam: "SSC MTS", q_en: "Fill in the blank: She _____ to school every day.", q_hi: "रिक्त स्थान भरें: She _____ to school every day.", options: ["go", "goes", "going", "gone"], correct: 1, exp_en: "Singular subject 'She' takes 'goes' in simple present.", exp_hi: "'She' के साथ 'goes' का प्रयोग होता है।" },
+            { subject: "English", chapter: "Articles", exam: "SSC GD", q_en: "He is _____ honest man.", q_hi: "सही Article चुनें: He is _____ honest man.", options: ["a", "an", "the", "no article"], correct: 1, exp_en: "'honest' begins with a vowel sound ('o'), so 'an'.", exp_hi: "'honest' में 'h' silent है, इसलिए 'an' लगता है।" },
+            { subject: "English", chapter: "Prepositions", exam: "Bihar SI", q_en: "The cat jumped _____ the table.", q_hi: "सही Preposition चुनें: The cat jumped _____ the table.", options: ["in", "upon", "at", "by"], correct: 1, exp_en: "'Upon' indicates motion onto a surface.", exp_hi: "गति के साथ सतह पर आने के लिए 'upon' लगता है।" },
+            { subject: "English", chapter: "One Word", exam: "SSC CGL", q_en: "One who loves books is called a:", q_hi: "जो किताबों से प्रेम करता हो उसे कहते हैं:", options: ["Bibliophile", "Optimist", "Altruist", "Atheist"], correct: 0, exp_en: "A bibliophile is a book lover.", exp_hi: "'Bibliophile' का अर्थ पुस्तक-प्रेमी होता है।" },
+            { subject: "English", chapter: "Grammar", exam: "SSC CHSL", q_en: "Neither Ram nor his friends _____ present.", q_hi: "सही क्रिया चुनें: Neither Ram nor his friends _____ present.", options: ["was", "is", "were", "has"], correct: 2, exp_en: "Verb agrees with nearest subject ('friends' → 'were').", exp_hi: "नजदीकी कर्ता 'friends' के अनुसार 'were' होगा।" },
+            { subject: "English", chapter: "Voice", exam: "SSC CGL", q_en: "Passive voice of 'He writes a letter':", q_hi: "'He writes a letter' का Passive voice क्या होगा?", options: ["A letter is written by him.", "A letter was written by him.", "A letter is wrote by him.", "A letter writes him."], correct: 0, exp_en: "Simple present passive: Object + is/am/are + V3 + by + Subject.", exp_hi: "Object + is/am/are + V3 + by + Subject।" },
+            { subject: "English", chapter: "Spelling", exam: "SSC MTS", q_en: "Choose the correctly spelled word:", q_hi: "सही वर्तनी वाला शब्द चुनें:", options: ["Recieve", "Receive", "Receve", "Recive"], correct: 1, exp_en: "Correct spelling is 'Receive'.", exp_hi: "सही स्पेलिंग 'Receive' है।" },
+            { subject: "English", chapter: "Idioms", exam: "SSC GD", q_en: "Meaning of the idiom 'A piece of cake':", q_hi: "मुहावरे 'A piece of cake' का अर्थ है:", options: ["Very difficult", "Very easy", "Sweet food", "Expensive"], correct: 1, exp_en: "It means something very easy.", exp_hi: "इसका अर्थ बहुत आसान कार्य होता है।" }
+        ];
+
+        // ============================================================
+        // STRICT SUBJECT KEYWORD DETECTOR
+        // ============================================================
+        const SUBJECT_KEYWORDS = {
+            Physics: ['physics', 'motion', 'force', 'gravity', 'gravitation', 'unit', 'measurement', 'newton', 'velocity', 'acceleration', 'momentum', 'energy', 'power', 'work', 'watt', 'joule', 'pascal', 'candela', 'friction', 'गति', 'बल', 'गुरुत्वाकर्षण', 'मात्रक', 'त्वरण', 'संवेग', 'ऊर्जा', 'भौतिक'],
+            Mathematics: ['math', 'ratio', 'percentage', 'average', 'profit', 'loss', 'interest', 'algebra', 'geometry', 'trigonometry', 'speed', 'time', 'work', 'गणित', 'प्रतिशत', 'अनुपात', 'औसत', 'लाभ', 'हानि', 'ब्याज'],
+            Reasoning: ['reasoning', 'series', 'analogy', 'coding', 'decoding', 'blood', 'relation', 'syllogism', 'direction', 'odd one', 'तर्कशक्ति', 'श्रृंखला', 'सादृश्य', 'रक्त'],
+            English: ['english', 'synonym', 'antonym', 'grammar', 'article', 'preposition', 'voice', 'idiom', 'spelling', 'tense', 'अंग्रेजी', 'व्याकरण', 'विलोम']
+        };
+
+        function detectSubject(filename = '', text = '') {
+            const combined = (filename + ' ' + text).toLowerCase();
+            let bestSubject = 'Physics';
+            let bestScore = 0;
+            for (const [subj, keywords] of Object.entries(SUBJECT_KEYWORDS)) {
+                let score = 0;
+                for (const kw of keywords) {
+                    if (combined.includes(kw)) score += (filename.toLowerCase().includes(kw) ? 5 : 1);
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestSubject = subj;
+                }
+            }
+            return bestSubject;
+        }
+
+        // ============================================================
+        // STATE & LOCALSTORAGE PERSISTENCE
+        // ============================================================
+        let currentLang = 'both';
+        let quickCount = 10;
+        let activeQuiz = [];
+        let userAnswers = {};
+        let markedQuestions = new Set();
+        let currentIdx = 0;
+        let negMarking = true;
+        let timerRef = null;
+        let elapsedSeconds = 0;
+        let extractedFileText = '';
+        let uploadedFileName = '';
+        let detectedFileSubject = null;
+        let deferredInstallPrompt = null;
+
+        const STORAGE_KEY = 'examquiz_pro_v3_state';
+
+        function getStoredStats() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : { streak: 1, lastDate: new Date().toDateString(), solved: 0, correct: 0, history: [] };
+            } catch {
+                return { streak: 1, lastDate: new Date().toDateString(), solved: 0, correct: 0, history: [] };
+            }
+        }
+        function saveStoredStats(stats) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch {}
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const box = document.getElementById('native-install-box');
+            if (box) box.classList.remove('hidden');
+        });
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        function updateOnlineStatus() {
+            const dot = document.getElementById('online-dot');
+            if (!dot) return;
+            dot.className = navigator.onLine ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+            dot.title = navigator.onLine ? 'Online' : 'Offline Mode';
+        }
+
+        window.onload = function() {
+            updateOnlineStatus();
+            setLanguage('both');
+            refreshDashboardStats();
+            renderHistory();
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-sm';
+            }
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('view-quiz').classList.contains('hidden')) return;
+                if (e.key === 'ArrowRight') nextQ();
+                if (e.key === 'ArrowLeft') prevQ();
+                if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key) - 1);
+            });
+        };
+
+        function toast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const bg = { info: 'bg-slate-900 text-white', success: 'bg-emerald-600 text-white', warn: 'bg-amber-500 text-white', error: 'bg-red-600 text-white' }[type] || 'bg-slate-900 text-white';
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto p-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 animate-fade-up ${bg}`;
+            el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+        }
+        function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+        function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+        async function triggerNativeInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            closeInstallModal();
+        }
+
+        function applyAiPreset(subject, prompt) {
+            document.getElementById('ai-subject').value = subject;
+            document.getElementById('ai-prompt').value = prompt;
+            toast(`${subject} preset applied!`, 'info');
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('lang-mobile').value = lang;
+            document.querySelectorAll('.lang-btn').forEach(b => b.className = 'lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-300');
+            const active = document.getElementById(`lang-${lang}`);
+            if (active) active.className = 'lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-600 text-white shadow-sm';
+            if (!document.getElementById('view-quiz').classList.contains('hidden')) renderQuestion();
+        }
+
+        function navigateTo(view) {
+            stopTimer();
+            ['view-dashboard', 'view-loading', 'view-quiz', 'view-result'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            if (view === 'dashboard') { refreshDashboardStats(); renderHistory(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchDashTab(tab) {
+            ['pdf', 'subjects', 'ai', 'history'].forEach(t => {
+                document.getElementById(`dpanel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`dtab-${t}`);
+                btn.className = t === tab
+                    ? 'dtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-sm transition-all'
+                    : 'dtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
+            });
+        }
+
+        function setQuickCount(n) {
+            quickCount = n;
+            [10, 20, 40].forEach(val => {
+                document.getElementById(`qc-${val}`).className = val === n
+                    ? 'qc-btn px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white'
+                    : 'qc-btn px-2.5 py-1 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300';
+            });
+        }
+
+        function refreshDashboardStats() {
+            const st = getStoredStats();
+            document.getElementById('stat-streak').textContent = `${st.streak}🔥`;
+            document.getElementById('stat-attempted').textContent = st.solved;
+            const acc = st.solved > 0 ? Math.round((st.correct / st.solved) * 100) : 0;
+            document.getElementById('stat-accuracy').textContent = `${acc}%`;
+        }
+
+        // ============================================================
+        // FILE UPLOAD (.PDF & .TXT) WITH SAFE PDF.JS FALLBACK
+        // ============================================================
+        async function handleFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            uploadedFileName = file.name;
+            extractedFileText = '';
+            detectedFileSubject = null;
+
+            const statusBox = document.getElementById('pdf-status-box');
+            const statusTitle = document.getElementById('pdf-status-title');
+            const statusMeta = document.getElementById('pdf-status-meta');
+            const detectedBadge = document.getElementById('pdf-detected-badge');
+            const imgWarning = document.getElementById('pdf-image-warning');
+
+            statusBox.classList.remove('hidden');
+            imgWarning.classList.add('hidden');
+            detectedBadge.classList.add('hidden');
+
+            statusBox.className = 'p-4 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-200 text-xs space-y-1.5 animate-fade-up';
+            statusTitle.textContent = `File: ${file.name}`;
+            statusMeta.textContent = 'Scanning file content...';
+
+            const isTxt = file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt');
+            if (isTxt) {
+                try {
+                    extractedFileText = (await file.text()).trim();
+                    if (extractedFileText.length < 50) {
+                        statusBox.className = 'p-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs space-y-1.5';
+                        statusMeta.textContent = `TXT file • ${extractedFileText.length} characters found.`;
+                        imgWarning.classList.remove('hidden');
+                    } else {
+                        statusBox.className = 'p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 text-xs space-y-1.5';
+                        statusMeta.textContent = `TXT file • ${extractedFileText.length.toLocaleString()} characters extracted.`;
+                        detectedFileSubject = detectSubject(uploadedFileName, extractedFileText);
+                        detectedBadge.classList.remove('hidden');
+                        detectedBadge.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Auto-detected Subject: ${detectedFileSubject}`;
+                        toast(`TXT scanned! Detected: ${detectedFileSubject}`, 'success');
+                    }
+                    return;
+                } catch {
+                    statusMeta.textContent = 'Could not read TXT file.';
+                    return;
+                }
+            }
+
+            if (!window.pdfjsLib) {
+                statusBox.className = 'p-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs space-y-1.5';
+                statusMeta.textContent = 'PDF.js unavailable offline. Subject Lock se apna subject chunein.';
+                return;
+            }
+
+            try {
+                if (window.pdfjsLib.GlobalWorkerOptions) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                }
+                const buf = await file.arrayBuffer();
+                let pdf;
+                try {
+                    pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+                } catch {
+                    // Retry with disableWorker fallback if worker fails in restricted environment
+                    pdf = await window.pdfjsLib.getDocument({ data: buf, disableWorker: true }).promise;
+                }
+
+                const totalPages = pdf.numPages || 1;
+                const pages = Math.min(totalPages, 20);
+                let txt = '';
+                for (let i = 1; i <= pages; i++) {
+                    const p = await pdf.getPage(i);
+                    const c = await p.getTextContent();
+                    txt += (c.items || []).map(it => it.str || '').join(' ') + '\n';
+                }
+                extractedFileText = txt.trim();
+
+                if (extractedFileText.length < 50) {
+                    statusBox.className = 'p-4 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs space-y-1.5';
+                    statusMeta.textContent = `${totalPages} page(s) checked • Only ${extractedFileText.length} characters found.`;
+                    imgWarning.classList.remove('hidden');
+                    toast('Scanned/Image PDF detected (<50 chars).', 'warn');
+                } else {
+                    statusBox.className = 'p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 text-xs space-y-1.5';
+                    statusMeta.textContent = `${totalPages} page(s) found (${pages} scanned) • ${extractedFileText.length.toLocaleString()} characters extracted.`;
+                    detectedFileSubject = detectSubject(uploadedFileName, extractedFileText);
+                    detectedBadge.classList.remove('hidden');
+                    detectedBadge.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Auto-detected Subject: ${detectedFileSubject}`;
+                    toast(`PDF scanned! Detected: ${detectedFileSubject}`, 'success');
+                }
+            } catch (err) {
+                statusBox.className = 'p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/30 text-red-900 dark:text-red-200 text-xs space-y-1.5';
+                statusMeta.textContent = `PDF parse fallback: ${err && err.message ? err.message : 'Unable to extract text.'}`;
+                imgWarning.classList.remove('hidden');
+            }
+        }
+
+        function clearPdf() {
+            document.getElementById('pdf-input').value = '';
+            document.getElementById('pdf-status-box').classList.add('hidden');
+            document.getElementById('pdf-image-warning').classList.add('hidden');
+            extractedFileText = '';
+            uploadedFileName = '';
+            detectedFileSubject = null;
+        }
+
+        function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+        function startOfflineQuiz(subject, customCount = null) {
+            const targetCount = customCount || quickCount;
+            negMarking = document.getElementById('global-neg-mark')?.checked ?? true;
+
+            const pool = subject === 'ALL'
+                ? OFFLINE_BANK
+                : OFFLINE_BANK.filter(q => q.subject.toLowerCase() === subject.toLowerCase());
+
+            const safePool = pool.length > 0 ? pool : OFFLINE_BANK.filter(q => q.subject === 'Physics');
+            let selected = shuffle(safePool);
+            while (selected.length < targetCount) {
+                selected = selected.concat(shuffle(safePool));
+            }
+            selected = selected.slice(0, targetCount);
+
+            launchQuizEngine(selected, subject === 'ALL' ? 'Full Mock Test' : `${subject} PYQ`);
+        }
+
+        async function generateFromPdf() {
+            const count = parseInt(document.getElementById('pdf-q-count').value, 10) || 10;
+            const selectedLock = document.getElementById('pdf-subject-lock').value;
+            const focus = document.getElementById('pdf-focus').value.trim();
+            negMarking = document.getElementById('pdf-neg-mark').checked;
+
+            const lockedSubject = selectedLock !== 'Auto'
+                ? selectedLock
+                : (detectedFileSubject || detectSubject(uploadedFileName, extractedFileText));
+
+            if (!extractedFileText || extractedFileText.length < 50) {
+                if (selectedLock === 'Auto') {
+                    document.getElementById('pdf-image-warning').classList.remove('hidden');
+                    toast('File mein text kam hai! Subject Lock se subject chunein.', 'warn');
+                    return;
+                }
+                toast(`Scanned file: Offline ${lockedSubject} PYQs load ho rahe hain!`, 'info');
+                startOfflineQuiz(lockedSubject, count);
+                return;
+            }
+
+            if (!navigator.onLine) {
+                toast(`Offline mode: Strictly ${lockedSubject} PYQs load ho rahe hain!`, 'warn');
+                startOfflineQuiz(lockedSubject, count);
+                return;
+            }
+
+            await runAiGeneration(
+                `Based strictly on this ${lockedSubject} file text, create ${count} bilingual (English + Hindi) MCQs. ${focus}\n\nText:\n${extractedFileText.slice(0, 14000)}`,
+                count,
+                `${lockedSubject} File Quiz`,
+                lockedSubject
+            );
+        }
+
+        async function generateFromAI() {
+            const exam = document.getElementById('ai-exam').value;
+            const subj = document.getElementById('ai-subject').value;
+            const prompt = document.getElementById('ai-prompt').value.trim();
+            const count = parseInt(document.getElementById('ai-q-count').value, 10) || 20;
+            negMarking = document.getElementById('global-neg-mark')?.checked ?? true;
+
+            if (!navigator.onLine) {
+                toast(`Offline mode: Strictly ${subj} PYQs load ho rahe hain!`, 'warn');
+                startOfflineQuiz(subj, count);
+                return;
+            }
+            await runAiGeneration(`Generate ${count} realistic bilingual PYQs for ${exam} - Subject: ${subj}. Topic: ${prompt}`, count, `${subj} AI PYQ`, subj);
+        }
+
+        async function runAiGeneration(promptText, count, title, strictFallbackSubject) {
+            navigateTo('loading');
+            document.getElementById('loading-title').textContent = `Generating ${count} ${strictFallbackSubject} Questions...`;
+            try {
+                const apiKey = "";
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText + '\nReturn strictly a JSON array of objects with keys: q_en, q_hi, options (array of 4 strings), correct (0-3), exp_en, exp_hi, chapter, exam.' }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                if (!res.ok) throw new Error('API unavailable');
+                const json = await res.json();
+                const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsed = JSON.parse(text);
+                if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Bad JSON');
+                const normalized = parsed.map(q => ({
+                    subject: strictFallbackSubject,
+                    chapter: q.chapter || strictFallbackSubject,
+                    exam: q.exam || 'PYQ',
+                    q_en: q.q_en || q.question || '',
+                    q_hi: q.q_hi || '',
+                    options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ['A','B','C','D'],
+                    correct: typeof q.correct === 'number' ? q.correct : 0,
+                    exp_en: q.exp_en || q.explanation || '',
+                    exp_hi: q.exp_hi || ''
+                }));
+                launchQuizEngine(normalized, title);
+            } catch {
+                toast(`AI unavailable — strictly offline ${strictFallbackSubject} bank load ho raha hai!`, 'warn');
+                startOfflineQuiz(strictFallbackSubject, count);
+            }
+        }
+
+        // ============================================================
+        // INTERACTIVE QUIZ ENGINE
+        // ============================================================
+        function launchQuizEngine(questions, badge) {
+            activeQuiz = questions;
+            userAnswers = {};
+            markedQuestions = new Set();
+            currentIdx = 0;
+            elapsedSeconds = 0;
+            document.getElementById('quiz-title-badge').textContent = badge;
+            document.getElementById('q-tot').textContent = activeQuiz.length;
+            navigateTo('quiz');
+            startTimer();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerRef = setInterval(() => {
+                elapsedSeconds++;
+                const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                const s = String(elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById('quiz-timer').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+        function stopTimer() { if (timerRef) clearInterval(timerRef); }
+
+        function renderQuestion() {
+            const q = activeQuiz[currentIdx];
+            const ans = userAnswers[currentIdx];
+            const done = ans !== undefined;
+
+            document.getElementById('q-idx').textContent = currentIdx + 1;
+            document.getElementById('quiz-progress').style.width = `${((currentIdx + 1) / activeQuiz.length) * 100}%`;
+            document.getElementById('q-exam-tag').textContent = q.exam || 'PYQ';
+            document.getElementById('q-chap-tag').textContent = q.chapter || q.subject;
+
+            const bm = document.getElementById('btn-bookmark');
+            bm.innerHTML = markedQuestions.has(currentIdx)
+                ? '<i class="fa-solid fa-bookmark text-amber-500"></i> <span class="text-amber-500">Marked</span>'
+                : '<i class="fa-regular fa-bookmark"></i> <span>Mark</span>';
+
+            const qEn = document.getElementById('q-en');
+            const qHi = document.getElementById('q-hi');
+            qEn.textContent = q.q_en || '';
+            qHi.textContent = q.q_hi || '';
+            qEn.classList.toggle('hidden', currentLang === 'hi');
+            qHi.classList.toggle('hidden', currentLang === 'en' || !q.q_hi);
+
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.disabled = done;
+                let cls = 'option-btn w-full text-left p-3.5 rounded-xl border-2 flex items-center gap-3 text-sm font-medium transition-all ';
+                if (!done) cls += 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-blue-500';
+                else if (i === q.correct) cls += 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+                else if (i === ans) cls += 'bg-red-50 dark:bg-red-950/40 border-red-500 text-red-900 dark:text-red-200';
+                else cls += 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-70';
+                btn.className = cls;
+                btn.onclick = () => selectOption(i);
+
+                let badgeCls = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ';
+                if (!done) badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                else if (i === q.correct) badgeCls += 'bg-emerald-500 text-white';
+                else if (i === ans) badgeCls += 'bg-red-500 text-white';
+                else badgeCls += 'bg-slate-200 dark:bg-slate-700';
+
+                btn.innerHTML = `<span class="${badgeCls}">${letters[i]}</span><span>${opt}</span>`;
+                box.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('exp-box');
+            if (done) {
+                expBox.classList.remove('hidden');
+                const ok = ans === q.correct;
+                expBox.className = `mt-5 p-4 rounded-xl border animate-fade-up ${ok ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800' : 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-800'}`;
+                document.getElementById('exp-head').className = `text-sm font-extrabold mb-1.5 flex items-center gap-2 ${ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`;
+                document.getElementById('exp-head').innerHTML = ok ? '<i class="fa-solid fa-circle-check"></i> Sahi Jawab!' : `<i class="fa-solid fa-circle-xmark"></i> Galat! Sahi answer: ${letters[q.correct]}`;
+                document.getElementById('exp-en').textContent = q.exp_en || '';
+                document.getElementById('exp-hi').textContent = q.exp_hi || '';
+                document.getElementById('exp-en').classList.toggle('hidden', currentLang === 'hi');
+                document.getElementById('exp-hi').classList.toggle('hidden', currentLang === 'en' || !q.exp_hi);
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+            const nb = document.getElementById('btn-next');
+            if (currentIdx === activeQuiz.length - 1) {
+                nb.innerHTML = 'Submit <i class="fa-solid fa-flag-checkered ml-1"></i>';
+                nb.onclick = submitQuiz;
+            } else {
+                nb.innerHTML = 'Next <i class="fa-solid fa-arrow-right ml-1"></i>';
+                nb.onclick = nextQ;
+            }
+            renderPalette();
+        }
+
+        function selectOption(i) { if (userAnswers[currentIdx] !== undefined) return; userAnswers[currentIdx] = i; renderQuestion(); }
+        function toggleBookmark() { if (markedQuestions.has(currentIdx)) markedQuestions.delete(currentIdx); else markedQuestions.add(currentIdx); renderQuestion(); }
+        function prevQ() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+        function nextQ() { if (currentIdx < activeQuiz.length - 1) { currentIdx++; renderQuestion(); } }
+
+        function renderPalette() {
+            const grid = document.getElementById('palette-grid');
+            grid.innerHTML = '';
+            document.getElementById('pal-stats').textContent = `${Object.keys(userAnswers).length}/${activeQuiz.length}`;
+            activeQuiz.forEach((q, i) => {
+                const b = document.createElement('button');
+                b.textContent = i + 1;
+                b.onclick = () => { currentIdx = i; renderQuestion(); };
+                let c = 'h-8 rounded-lg text-xs font-bold transition-all ';
+                if (i === currentIdx) c += 'ring-2 ring-blue-600 ';
+                const a = userAnswers[i];
+                if (markedQuestions.has(i)) c += 'bg-amber-400 text-slate-900';
+                else if (a === undefined) c += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                else if (a === q.correct) c += 'bg-emerald-500 text-white';
+                else c += 'bg-red-500 text-white';
+                b.className = c;
+                grid.appendChild(b);
+            });
+        }
+
+        function submitQuiz() {
+            stopTimer();
+            let right = 0, wrong = 0, skip = 0;
+            activeQuiz.forEach((q, i) => {
+                const a = userAnswers[i];
+                if (a === undefined) skip++;
+                else if (a === q.correct) right++;
+                else wrong++;
+            });
+            const neg = negMarking ? wrong * (1 / 3) : 0;
+            const score = (right - neg).toFixed(2);
+            const acc = (right + wrong) > 0 ? Math.round((right / (right + wrong)) * 100) : 0;
+            const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const s = String(elapsedSeconds % 60).padStart(2, '0');
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-max').textContent = `out of ${activeQuiz.length}`;
+            document.getElementById('res-acc').textContent = `${acc}%`;
+            document.getElementById('res-right').textContent = `${right} Correct`;
+            document.getElementById('res-wrong').textContent = wrong;
+            document.getElementById('res-neg').textContent = `-${neg.toFixed(2)} marks`;
+            document.getElementById('res-time').textContent = `${m}:${s}`;
+            document.getElementById('res-skip').textContent = `${skip} Skipped`;
+
+            const st = getStoredStats();
+            const today = new Date().toDateString();
+            if (st.lastDate !== today) { st.streak += 1; st.lastDate = today; }
+            st.solved += (right + wrong);
+            st.correct += right;
+            st.history.unshift({
+                title: document.getElementById('quiz-title-badge').textContent,
+                date: new Date().toLocaleDateString('en-IN'),
+                score: `${score}/${activeQuiz.length}`,
+                acc: `${acc}%`,
+                time: `${m}:${s}`
+            });
+            st.history = st.history.slice(0, 20);
+            saveStoredStats(st);
+
+            renderReview('all');
+            navigateTo('result');
+        }
+
+        function renderReview(filter) {
+            ['all', 'wrong', 'right'].forEach(f => {
+                document.getElementById(`rf-${f}`).className = f === filter
+                    ? 'rf-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white'
+                    : 'rf-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300';
+            });
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            activeQuiz.forEach((q, i) => {
+                const a = userAnswers[i];
+                const ok = a === q.correct;
+                if (filter === 'wrong' && (a === undefined || ok)) return;
+                if (filter === 'right' && !ok) return;
+
+                const div = document.createElement('div');
+                div.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm text-xs';
+                div.innerHTML = `
+                    <div class="flex justify-between font-bold mb-1.5">
+                        <span class="text-blue-600">Q${i+1} • ${q.chapter}</span>
+                        <span class="${a === undefined ? 'text-slate-400' : ok ? 'text-emerald-600' : 'text-red-500'}">${a === undefined ? 'Skipped' : ok ? 'Correct' : 'Wrong'}</span>
+                    </div>
+                    <p class="font-bold text-sm text-slate-900 dark:text-white">${q.q_en}</p>
+                    <p class="text-slate-600 dark:text-slate-300 mb-2">${q.q_hi}</p>
+                    <p class="text-emerald-700 dark:text-emerald-400 font-semibold mb-1">Correct: ${letters[q.correct]}) ${q.options[q.correct]}</p>
+                    <p class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 leading-relaxed">${q.exp_en}<br>${q.exp_hi}</p>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const st = getStoredStats();
+            if (!st.history || st.history.length === 0) {
+                list.innerHTML = '<div class="p-6 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">Abhi tak koi test history nahi hai.</div>';
+                return;
+            }
+            list.innerHTML = st.history.map(h => `
+                <div class="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs">
+                    <div>
+                        <p class="font-extrabold text-sm 
+                        
